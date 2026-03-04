@@ -1,0 +1,1680 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Zahlen richtig schreiben – Lernspiel</title>
+
+  <style>
+    :root{
+      --bg:#fff7e6;
+      --card:#ffffff;
+      --ink:#222;
+      --muted:#555;
+      --accent:#4dabf7;
+      --good:#2f9e44;
+      --warn:#f08c00;
+      --bad:#ff6b6b;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --radius: 18px;
+      --font: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+
+      --headerBg: rgba(255,255,255,.92);
+      --hairline: rgba(0,0,0,.06);
+      --softline: rgba(0,0,0,.08);
+      --chipBg:#f1f3f5;
+      --pillBg:#f8f9fa;
+      --btnBg:#111;
+      --btnInk:#fff;
+      --choiceBg:#f8f9fa;
+      --toastBg:#f1f3f5;
+      --toastLine: rgba(0,0,0,.06);
+    }
+
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#0b0f14;
+        --card:#101722;
+        --ink:#e8eef6;
+        --muted:#b5c2d3;
+        --accent:#74c0fc;
+        --good:#40c057;
+        --warn:#ffa94d;
+        --bad:#ff8787;
+        --shadow: 0 12px 30px rgba(0,0,0,.40);
+
+        --headerBg: rgba(16,23,34,.88);
+        --hairline: rgba(255,255,255,.10);
+        --softline: rgba(255,255,255,.12);
+        --chipBg:#172233;
+        --pillBg:#121c2a;
+        --btnBg:#e8eef6;
+        --btnInk:#0b0f14;
+        --choiceBg:#121c2a;
+        --toastBg:#121c2a;
+        --toastLine: rgba(255,255,255,.10);
+      }
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--ink);
+      background: radial-gradient(circle at 10% 0%, rgba(255,255,255,.12), var(--bg));
+    }
+
+    header{
+      padding:12px 14px;
+      background: var(--headerBg);
+      position: sticky; top: 0; z-index: 10;
+      border-bottom: 1px solid var(--hairline);
+      backdrop-filter: blur(8px);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .title{
+      font-weight:1000; font-size:18px;
+      display:flex; align-items:center; gap:10px;
+      user-select:none;
+    }
+    .dot{
+      width:38px; height:38px; border-radius:14px;
+      background: conic-gradient(from 180deg, #ff6b6b, #ffd43b, #4dabf7, #69db7c);
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+    }
+    .tabs{display:flex; gap:8px; flex-wrap:wrap;}
+    .tab{
+      border:none; cursor:pointer; font-weight:1000;
+      padding:10px 14px; border-radius:999px;
+      background:var(--chipBg);
+      color:var(--ink);
+    }
+    .tab.active{background:#111; color:#fff;}
+    @media (prefers-color-scheme: dark){
+      .tab.active{background:#e8eef6; color:#0b0f14;}
+    }
+
+    main{max-width:1100px; margin:0 auto; padding:14px;}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr;} }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      border: 1px solid var(--hairline);
+    }
+    h2{margin:0 0 10px; font-size:18px;}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .btn{
+      border:none; cursor:pointer;
+      border-radius:14px;
+      padding:10px 14px;
+      font-weight:1000;
+      background:var(--btnBg); color:var(--btnInk);
+      user-select:none;
+    }
+    .btn.secondary{background:var(--chipBg); color:var(--ink);}
+    .btn.good{background:var(--good); color:#fff;}
+    .btn.warn{background:var(--warn); color:#111;}
+    .btn.bad{background:var(--bad); color:#111;}
+    .btn:disabled{opacity:.55; cursor:not-allowed;}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--pillBg);
+      border-radius:999px;
+      padding:10px 12px;
+      font-weight:1000;
+      user-select:none;
+      border: 1px solid var(--hairline);
+    }
+    .bigDigit{
+      font-size:64px; font-weight:1000; line-height:1; margin:0;
+      letter-spacing:1px;
+    }
+    .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+    .chip{
+      padding:8px 10px; border-radius:999px;
+      background:var(--chipBg); font-weight:1000;
+      border:2px solid transparent;
+      cursor:pointer; user-select:none;
+      color:var(--ink);
+    }
+    .chip.active{background:#111; color:#fff;}
+    @media (prefers-color-scheme: dark){
+      .chip.active{background:#e8eef6; color:#0b0f14;}
+    }
+
+    .hint{margin:8px 0 0; color:var(--muted); font-weight:900;}
+
+    .canvasWrap{
+      position:relative;
+      width:100%;
+      aspect-ratio: 4 / 3;
+      border-radius:16px;
+      overflow:hidden;
+      border: 2px solid var(--softline);
+      background:
+        linear-gradient(var(--card),var(--card)) padding-box,
+        repeating-linear-gradient(
+          0deg,
+          rgba(0,0,0,.06),
+          rgba(0,0,0,.06) 2px,
+          transparent 2px,
+          transparent 26px
+        ) border-box;
+      touch-action:none;
+    }
+    @media (prefers-color-scheme: dark){
+      .canvasWrap{
+        background:
+          linear-gradient(var(--card),var(--card)) padding-box,
+          repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.08),
+            rgba(255,255,255,.08) 2px,
+            transparent 2px,
+            transparent 26px
+          ) border-box;
+      }
+    }
+
+    canvas{width:100%; height:100%; display:block;}
+
+    .overlay{
+      position:absolute; left:12px; top:12px;
+      background:rgba(255,255,255,.86);
+      border:1px solid var(--softline);
+      padding:8px 10px; border-radius:12px;
+      font-weight:1000;
+      user-select:none;
+      z-index: 2;
+      color:#111;
+    }
+    @media (prefers-color-scheme: dark){
+      .overlay{ background:rgba(16,23,34,.86); color:var(--ink); }
+    }
+
+    .checkBtnInCanvas{
+      position:absolute;
+      right:12px;
+      bottom:12px;
+      z-index: 3;
+      padding:14px 18px;
+      border-radius:18px;
+      font-size:16px;
+      line-height:1;
+      box-shadow: 0 12px 28px rgba(0,0,0,.16);
+    }
+    @media (max-width: 420px){
+      .checkBtnInCanvas{
+        padding:12px 16px;
+        font-size:15px;
+        border-radius:17px;
+      }
+    }
+
+    /* =========================
+       Aufgabe 2: kompakt (auch Handy)
+       - KEIN Swipe
+       - 2/3/4 Optionen sichtbar
+       ========================= */
+    .choiceGrid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+      margin-top:10px;
+    }
+    .choice{
+      background:var(--choiceBg);
+      border-radius:18px;
+      border:3px solid transparent;
+      padding:10px; cursor:pointer;
+      min-height:140px;
+      display:flex; align-items:center; justify-content:center;
+      user-select:none;
+      transition: transform .06s ease, box-shadow .12s ease;
+    }
+    .choice:hover{ box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+    .choice:active{transform: scale(.99);}
+    .choice.correct{border-color: var(--good);}
+    .choice.wrong{border-color: var(--bad);}
+
+    @media (max-width: 520px){
+      .choice{ min-height: 120px; }
+      .choice canvas{ height: 120px; }
+    }
+
+    .toast{
+      margin-top:10px;
+      border-radius:16px;
+      padding:12px 14px;
+      font-weight:1000;
+      display:none;
+      align-items:center; justify-content:space-between; gap:10px;
+      background:var(--toastBg);
+      border:2px solid var(--toastLine);
+    }
+    .toast.good{border-color: rgba(47,158,68,.25);}
+    .toast.bad{border-color: rgba(240,140,0,.25);}
+
+    .bigEmoji{font-size:64px; text-align:center; margin:10px 0 0;}
+    .mini{margin-top:10px; font-size:12px; color:var(--muted); font-weight:900;}
+
+    #confettiCanvas{
+      position:fixed;
+      inset:0;
+      width:100vw;
+      height:100vh;
+      pointer-events:none;
+      z-index:9999;
+      display:none;
+    }
+
+    .starBar{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      background:var(--pillBg);
+      border:2px solid var(--hairline);
+      padding:10px 12px;
+      border-radius:16px;
+      font-weight:1000;
+      margin-top:10px;
+    }
+    .starTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .stars{
+      font-size:22px;
+      letter-spacing:1px;
+      white-space:nowrap;
+    }
+    .levelTag{
+      font-size:13px;
+      font-weight:1000;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#111;
+      color:#fff;
+      white-space:nowrap;
+    }
+    @media (prefers-color-scheme: dark){
+      .levelTag{ background:#e8eef6; color:#0b0f14; }
+    }
+    .levelExplain{
+      font-size:14px;
+      font-weight:1000;
+      color:var(--muted);
+      line-height:1.25;
+    }
+
+    .srOnly{
+      position:absolute;
+      width:1px;height:1px;
+      padding:0;margin:-1px;
+      overflow:hidden;clip:rect(0,0,0,0);
+      white-space:nowrap;border:0;
+    }
+    #digitPreview{ width:62px; height:44px; display:block; }
+
+    /* Gewinner-Screen */
+    .winOverlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 10000;
+      background: rgba(0,0,0,.55);
+      padding: 18px;
+    }
+    .winCard{
+      width:min(520px, 92vw);
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--hairline);
+      padding: 18px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .winTitle{
+      font-size:24px;
+      font-weight:1000;
+      margin: 6px 0 6px;
+    }
+    .winText{
+      font-size:16px;
+      font-weight:900;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .winAnim{
+      font-size:84px;
+      margin: 6px 0 10px;
+      animation: pop 900ms ease-in-out infinite;
+      transform-origin: 50% 65%;
+    }
+    @keyframes pop{
+      0%{ transform: translateY(0) scale(1); }
+      35%{ transform: translateY(-6px) scale(1.05); }
+      70%{ transform: translateY(0) scale(1); }
+      100%{ transform: translateY(0) scale(1); }
+    }
+
+    footer{
+      max-width:1100px;
+      margin: 0 auto 18px;
+      padding: 0 14px;
+    }
+    .copyright{
+      margin-top:12px;
+      text-align:center;
+      font-weight:900;
+      color: var(--muted);
+      font-size:12px;
+      opacity:.95;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="winOverlay" id="winOverlay" aria-hidden="true">
+    <div class="winCard" role="dialog" aria-modal="true" aria-label="Gewinner">
+      <div class="winAnim" id="winAnim">🎉</div>
+      <div class="winTitle">Geschafft! Du bist ein Zahlenmeister!</div>
+      <div class="winText">Du hast alle Stufen geschafft. Super gemacht! ⭐</div>
+      <div class="row" style="justify-content:center; margin-top:10px;">
+        <button class="btn good" id="restartBtn">🔁 Nochmal spielen</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <div class="dot" aria-hidden="true"></div>
+      Zahlen-Spiel ✨
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tab1">Aufgabe 1: Schreiben</button>
+      <button class="tab" id="tab2">Aufgabe 2: Antippen</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view1" class="grid">
+      <div class="card">
+        <h2>Aufgabe 1: Nachspuren → frei schreiben</h2>
+
+        <div class="row">
+          <div class="pill">
+            Zahl:
+            <canvas id="digitPreview" width="110" height="80" aria-label="Zahl"></canvas>
+            <span id="digitLabel" class="srOnly">1</span>
+          </div>
+
+          <button class="btn secondary" id="prevDigit">◀︎</button>
+          <button class="btn secondary" id="nextDigit">▶︎</button>
+          <button class="btn warn" id="clearInk">🧽 Wischen</button>
+        </div>
+
+        <div class="chips">
+          <div class="chip active" data-stage="solid">Linie</div>
+          <div class="chip" data-stage="dashed">Striche</div>
+          <div class="chip" data-stage="dotted">Punkte</div>
+          <div class="chip" data-stage="none">Frei</div>
+          <button class="btn good" id="nextStage">⭐ Nächste Stufe</button>
+        </div>
+
+        <p class="hint" id="stageHint">Spure die Zahl nach. Bleib auf der Linie!</p>
+
+        <div class="canvasWrap">
+          <div class="overlay">✏️ Male mit dem Finger / der Maus / dem Touchpen</div>
+          <button class="btn bad checkBtnInCanvas" id="checkFree" style="display:none;">✅ Prüfen</button>
+          <canvas id="traceCanvas" width="900" height="675"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Einstellungen</h2>
+        <div class="row">
+          <label class="pill">Stiftbreite:
+            <input id="penSize" type="range" min="6" max="26" value="14">
+            <span id="penSizeVal">14</span>
+          </label>
+          <label class="pill">Vorlage:
+            <input id="guideOpacity" type="range" min="0" max="100" value="70">
+            <span id="guideOpacityVal">70%</span>
+          </label>
+        </div>
+        <div class="bigEmoji">🧡</div>
+        <div class="mini">Tipp: In „Frei“ hilft der rote Startpunkt.</div>
+      </div>
+    </section>
+
+    <section id="view2" class="grid" style="display:none;">
+      <div class="card">
+        <h2>Aufgabe 2: Tippe die richtige Schreibweise an</h2>
+
+        <div class="starBar" aria-label="Sterne und Schwierigkeit">
+          <div class="starTop">
+            <div class="stars" id="stars">☆☆☆☆☆☆☆☆☆☆</div>
+            <div class="levelTag" id="levelTag">Einsteiger</div>
+          </div>
+          <div class="levelExplain" id="levelExplain">
+            Je 10 ⭐ wird es schwieriger: Einsteiger → Fortgeschritten → Profi → Meister.
+          </div>
+        </div>
+
+        <div class="choiceGrid" id="choices"></div>
+
+        <div class="toast" id="toast">
+          <div id="toastText">…</div>
+          <div id="toastIcon" style="font-size:34px;">⭐</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Belohnung</h2>
+        <div class="bigEmoji" id="reward2">🙂</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="copyright">© E. M. Goyer, L.-M. Halpape, L. S. Kollmann</div>
+  </footer>
+
+<script>
+/* ==========================================================
+   ✅ Theme helpers (Canvas nutzt CSS-Variablen)
+   ========================================================== */
+function cssVar(name, fallback){
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+function theme(){
+  return {
+    ink: cssVar("--ink", "#111"),
+    card: cssVar("--card", "#fff"),
+    accent: cssVar("--accent", "#4dabf7"),
+  };
+}
+
+/* ==========================================================
+   ✅ Sound (offline, ohne Dateien)
+   ========================================================== */
+let _audioCtx = null;
+function getAudioCtx(){
+  if(!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(_audioCtx.state === "suspended") _audioCtx.resume();
+  return _audioCtx;
+}
+function playBrassBlip({freq=440, start=0, dur=0.20, gain=0.18}){
+  const ctx = getAudioCtx();
+  const t0 = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(freq, t0);
+
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(freq * 2.2, t0);
+  filter.Q.setValueAtTime(3.2, t0);
+
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(gain * 0.55, t0 + 0.12);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+  osc.connect(filter);
+  filter.connect(g);
+  g.connect(ctx.destination);
+
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+function playFanfare1s(){
+  const C4=261.63, E4=329.63, G4=392.00, C5=523.25;
+  playBrassBlip({freq:C4, start:0.00, dur:0.22, gain:0.16});
+  playBrassBlip({freq:E4, start:0.22, dur:0.22, gain:0.16});
+  playBrassBlip({freq:G4, start:0.44, dur:0.22, gain:0.17});
+  playBrassBlip({freq:C5, start:0.66, dur:0.32, gain:0.18});
+}
+function playLose1s(){
+  const ctx = getAudioCtx();
+  const t0 = ctx.currentTime;
+  function tone(freq, start, dur, type, gain){
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0 + start);
+    g.gain.setValueAtTime(0.0001, t0 + start);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0 + start);
+    osc.stop(t0 + start + dur + 0.02);
+  }
+  tone(220, 0.00, 0.35, "triangle", 0.12);
+  tone(196, 0.18, 0.35, "triangle", 0.10);
+  tone(164.81, 0.36, 0.40, "sine", 0.09);
+}
+function playWinJingle(){
+  const notes = [
+    {f:523.25, s:0.00, d:0.18, g:0.16},
+    {f:659.25, s:0.18, d:0.18, g:0.16},
+    {f:783.99, s:0.36, d:0.22, g:0.17},
+    {f:1046.50,s:0.58, d:0.30, g:0.18},
+    {f:987.77, s:0.92, d:0.22, g:0.16},
+    {f:1046.50,s:1.14, d:0.36, g:0.18}
+  ];
+  for(const n of notes){
+    playBrassBlip({freq:n.f, start:n.s, dur:n.d, gain:n.g});
+  }
+}
+
+/* ==========================================================
+   ✅ Konfetti (ohne Library)
+   ========================================================== */
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cfx = confettiCanvas.getContext("2d");
+let confettiRAF = null;
+let confettiEndAt = 0;
+let confettiParticles = [];
+function resizeConfetti(){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  confettiCanvas.width  = Math.floor(window.innerWidth * dpr);
+  confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+  cfx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize", resizeConfetti);
+function cancelConfetti(){
+  if(confettiRAF){ cancelAnimationFrame(confettiRAF); confettiRAF = null; }
+  cfx.clearRect(0,0,window.innerWidth, window.innerHeight);
+  confettiCanvas.style.display = "none";
+  confettiParticles = [];
+}
+function launchConfetti(durationMs=1100){
+  cancelConfetti();
+  resizeConfetti();
+  confettiCanvas.style.display = "block";
+  const W = window.innerWidth, H = window.innerHeight;
+  confettiEndAt = performance.now() + durationMs;
+  const colors = ["#ff6b6b","#ffd43b","#4dabf7","#69db7c","#845ef7","#ffa8a8","#74c0fc"];
+  confettiParticles = [];
+  for(let i=0;i<190;i++){
+    const fromLeft = Math.random() < 0.5;
+    const x = fromLeft ? -20 : W + 20;
+    const y = Math.random() * H * 0.55;
+    const speed = 6 + Math.random()*6;
+    const angle = fromLeft ? (Math.random()*0.7 - 0.15) : (Math.PI - (Math.random()*0.7 - 0.15));
+    confettiParticles.push({
+      x,y,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed - (3 + Math.random()*3),
+      g: 0.18 + Math.random()*0.12,
+      w: 6 + Math.random()*8,
+      h: 6 + Math.random()*10,
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()*0.25 - 0.125),
+      color: colors[(Math.random()*colors.length)|0],
+      alpha: 1
+    });
+  }
+  const tick = ()=>{
+    const now = performance.now();
+    cfx.clearRect(0,0,window.innerWidth, window.innerHeight);
+    const timeLeft = Math.max(0, confettiEndAt - now);
+    const fade = Math.min(1, timeLeft / 350);
+
+    for(const p of confettiParticles){
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+
+      cfx.save();
+      cfx.globalAlpha = p.alpha * fade;
+      cfx.translate(p.x, p.y);
+      cfx.rotate(p.rot);
+      cfx.fillStyle = p.color;
+      cfx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      cfx.restore();
+    }
+    if(now < confettiEndAt) confettiRAF = requestAnimationFrame(tick);
+    else cancelConfetti();
+  };
+  confettiRAF = requestAnimationFrame(tick);
+}
+
+/* ==========================================================
+   ✅ Abstand nach oben
+   ========================================================== */
+const TEMPLATE_Y_OFFSET = 60;
+
+/* ==========================================================
+   DIGIT SHAPES (0..100 Koordinaten)
+   ========================================================== */
+function strokeDigit(ctx, d){
+  ctx.save();
+  if (d !== 0 && d !== 1 && d !== 4 && d !== 7 && d !== 9){
+    ctx.transform(1, 0, -0.06, 1, 0, 0);
+  }
+  ctx.beginPath();
+  switch(d){
+    case 0: {
+      const cx = 50, cy = 52, rx = 26, ry = 40;
+      const k  = 0.5522847498;
+      ctx.moveTo(cx, cy - ry);
+      ctx.bezierCurveTo(cx + k*rx, cy - ry, cx + rx, cy - k*ry, cx + rx, cy);
+      ctx.bezierCurveTo(cx + rx, cy + k*ry, cx + k*rx, cy + ry, cx, cy + ry);
+      ctx.bezierCurveTo(cx - k*rx, cy + ry, cx - rx, cy + k*ry, cx - rx, cy);
+      ctx.bezierCurveTo(cx - rx, cy - k*ry, cx - k*rx, cy - ry, cx, cy - ry);
+      break;
+    }
+    case 1:
+      ctx.moveTo(18, 44); ctx.lineTo(58, 10); ctx.lineTo(58, 94);
+      break;
+    case 2:
+      ctx.moveTo(28, 30);
+      ctx.quadraticCurveTo(36, 14, 58, 16);
+      ctx.quadraticCurveTo(82, 18, 76, 36);
+      ctx.quadraticCurveTo(70, 52, 38, 70);
+      ctx.quadraticCurveTo(20, 80, 18, 92);
+      ctx.lineTo(82, 92);
+      break;
+    case 3:
+      ctx.moveTo(38, 18);
+      ctx.bezierCurveTo(50, 8, 72, 10, 76, 24);
+      ctx.bezierCurveTo(80, 38, 66, 44, 56, 48);
+      ctx.bezierCurveTo(70, 50, 82, 58, 78, 74);
+      ctx.bezierCurveTo(74, 92, 48, 94, 36, 82);
+      break;
+    case 4: {
+      const xL = 28, yTop = 10, yMid = 60;
+      const xR = 86;
+      const xV = 66, yBottom = 94;
+      ctx.moveTo(xL, yTop);
+      ctx.lineTo(xL, yMid);
+      ctx.lineTo(xR, yMid);
+      ctx.moveTo(xV, yTop);
+      ctx.lineTo(xV, yBottom);
+      break;
+    }
+    case 5: {
+      ctx.moveTo(80, 16);
+      ctx.lineTo(30, 16);
+      ctx.lineTo(30, 48);
+      ctx.quadraticCurveTo(44, 42, 58, 44);
+      ctx.bezierCurveTo(88, 50, 86, 86, 56, 90);
+      ctx.quadraticCurveTo(40, 88, 30, 82);
+      break;
+    }
+    case 6:
+      ctx.moveTo(74, 22);
+      ctx.quadraticCurveTo(56, 12, 40, 20);
+      ctx.quadraticCurveTo(18, 34, 22, 62);
+      ctx.quadraticCurveTo(26, 92, 56, 92);
+      ctx.quadraticCurveTo(82, 92, 78, 66);
+      ctx.quadraticCurveTo(74, 48, 48, 50);
+      ctx.quadraticCurveTo(30, 52, 22, 62);
+      break;
+    case 7:
+      ctx.moveTo(18, 14);
+      ctx.lineTo(88, 14);
+      ctx.moveTo(88, 14);
+      ctx.lineTo(58, 54);
+      ctx.lineTo(40, 94);
+      ctx.moveTo(26, 58);
+      ctx.lineTo(78, 58);
+      break;
+    case 8:
+      ctx.moveTo(52, 14);
+      ctx.bezierCurveTo(80, 14, 84, 38, 52, 50);
+      ctx.bezierCurveTo(84, 62, 80, 94, 52, 94);
+      ctx.bezierCurveTo(24, 94, 20, 62, 52, 50);
+      ctx.bezierCurveTo(20, 38, 24, 14, 52, 14);
+      break;
+    case 9:
+      ctx.moveTo(70, 22);
+      ctx.bezierCurveTo(52, 10, 30, 18, 30, 42);
+      ctx.bezierCurveTo(30, 70, 62, 74, 74, 58);
+      ctx.bezierCurveTo(84, 46, 82, 28, 70, 22);
+      ctx.moveTo(78, 36);
+      ctx.lineTo(78, 78);
+      ctx.quadraticCurveTo(78, 94, 60, 94);
+      ctx.quadraticCurveTo(44, 94, 38, 86);
+      break;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ==========================================================
+   STARTMARKER
+   ========================================================== */
+const startMarkers = {
+  0:[{x:56,y:12,label:"1",style:"red"}],
+  1:[{x:18,y:44,label:"1",style:"red"}],
+  2:[{x:28,y:30,label:"1",style:"red"}],
+  3:[{x:38,y:18,label:"1",style:"red"}],
+
+  // ✅ FIX: Startpunkte passend zur tatsächlichen Startposition
+  4:[
+    {x:28,y:14,label:"1",style:"red"},
+    {x:66,y:14,label:"2",style:"bw"}
+  ],
+  5:[
+    {x:30,y:16,label:"1",style:"split"}
+  ],
+  6:[{x:74,y:22,label:"1",style:"red"}],
+  7:[
+    {x:24,y:14,label:"1",style:"red"},
+    {x:26,y:58,label:"2",style:"bw"}
+  ],
+  8:[{x:69,y:19,label:"1",style:"red"}],
+  9:[{x:70,y:22,label:"1",style:"red"}],
+};
+
+function drawMarkerRed(ctx, x, y, label="1"){
+  const { ink } = theme();
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const rInner = 11, rOuter = 13;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,107,107,0.95)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, rOuter, 0, Math.PI*2); ctx.stroke();
+
+  ctx.fillStyle = "#ffa8a8";
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.fill();
+
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.stroke();
+
+  ctx.fillStyle = ink;
+  ctx.font = `900 13px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(label), x, y + 0.5);
+  ctx.restore();
+}
+
+function drawMarkerBW(ctx, x, y, label="2"){
+  const { ink, card } = theme();
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const rInner = 11, rOuter = 13;
+
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 3;
+  ctx.fillStyle = card;
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.stroke();
+
+  ctx.strokeStyle = "rgba(0,0,0,.18)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, rOuter, 0, Math.PI*2); ctx.stroke();
+
+  ctx.fillStyle = ink;
+  ctx.font = `900 13px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(label), x, y + 0.5);
+  ctx.restore();
+}
+
+function drawMarkerSplit(ctx, x, y){
+  const { ink } = theme();
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const rInner = 11, rOuter = 13;
+
+  ctx.save();
+
+  // Außen rot
+  ctx.strokeStyle = "rgba(255,107,107,0.95)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, rOuter, 0, Math.PI*2); ctx.stroke();
+
+  // Innen rosa
+  ctx.fillStyle = "#ffa8a8";
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.fill();
+
+  // Innen Rahmen
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI*2); ctx.stroke();
+
+  // Diagonale: oben links -> unten rechts
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(x - rInner*0.75, y - rInner*0.75);
+  ctx.lineTo(x + rInner*0.75, y + rInner*0.75);
+  ctx.stroke();
+
+  // Zahlen: "2" oben, "1" unten
+  ctx.fillStyle = ink;
+  ctx.font = `1000 12px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("2", x + 0.5, y - 4.5);
+  ctx.fillText("1", x - 0.5, y + 5.5);
+
+  ctx.restore();
+}
+
+/* ✅ Marker-Renderer: "2" nur bei Linie (solid) */
+function drawStartMarkers(ctx, digit){
+  const arr = startMarkers[digit] || [{x:26,y:20,label:"1",style:"red"}];
+
+  arr.forEach(m => {
+    // In Striche/Punkte/Frei: nur roter Startpunkt
+    if(stage !== "solid"){
+      if(m.style === "red" || m.style === "split"){
+        if(m.style === "split") drawMarkerRed(ctx, m.x, m.y, "1");
+        else drawMarkerRed(ctx, m.x, m.y, m.label);
+      }
+      return;
+    }
+
+    // In Linie: alle Marker wie definiert
+    if(m.style === "bw") drawMarkerBW(ctx, m.x, m.y, m.label);
+    else if(m.style === "split") drawMarkerSplit(ctx, m.x, m.y);
+    else drawMarkerRed(ctx, m.x, m.y, m.label);
+  });
+}
+
+/* ==========================================================
+   PFEIL-SEGMENTE (LINE / QUAD / CUBIC) – Aufgabe 1
+   ========================================================== */
+const strokeHints = {
+  0: [{ segs:[
+    { kind:"cubic", from:[56,12], c1:[51,12], c2:[41,14], to:[32,22] },
+    { kind:"cubic", from:[32,22], c1:[22,32], c2:[22,72], to:[32,82] },
+    { kind:"cubic", from:[32,82], c1:[41,92], c2:[59,92], to:[68,82] },
+    { kind:"cubic", from:[68,82], c1:[78,72], c2:[78,32], to:[68,22] },
+    { kind:"cubic", from:[68,22], c1:[64,16], c2:[60,13], to:[56,12] },
+  ]}],
+  1: [{ segs:[
+    {kind:"line", from:[18,44], to:[58,10]},
+    {kind:"line", from:[58,10], to:[58,94]}
+  ]}],
+  2: [{ segs:[
+    {kind:"quad", from:[28,30], cp:[36,14], to:[58,16]},
+    {kind:"quad", from:[58,16], cp:[82,18], to:[76,36]},
+    {kind:"quad", from:[76,36], cp:[70,52], to:[38,70]},
+    {kind:"quad", from:[38,70], cp:[20,80], to:[18,92]},
+    {kind:"line", from:[18,92], to:[82,92]}
+  ]}],
+  3: [{ segs:[
+    { kind:"cubic", from:[38,18], c1:[50,8],  c2:[72,10], to:[76,24] },
+    { kind:"cubic", from:[76,24], c1:[80,38], c2:[66,44], to:[56,48] },
+    { kind:"cubic", from:[56,48], c1:[70,50], c2:[82,58], to:[78,74] },
+    { kind:"cubic", from:[78,74], c1:[74,92], c2:[48,94], to:[36,82] },
+  ]}],
+  4: [{ segs:[
+    {kind:"line", from:[28,10], to:[28,60]},
+    {kind:"line", from:[28,60], to:[86,60]},
+    {kind:"line", from:[66,10], to:[66,94]}
+  ]}],
+  5: [{ segs:[
+    { kind:"line",  from:[30,16], to:[30,48] },
+    { kind:"quad",  from:[30,48], cp:[44,42], to:[58,44] },
+    { kind:"cubic", from:[58,44], c1:[88,50], c2:[86,86], to:[56,90] },
+    { kind:"quad",  from:[56,90], cp:[40,88], to:[30,82] },
+    { kind:"line",  from:[30,16], to:[80,16] },
+  ]}],
+  6: [{ segs:[
+    {kind:"quad", from:[74,22], cp:[56,12], to:[40,20]},
+    {kind:"quad", from:[40,20], cp:[18,34], to:[22,62]},
+    {kind:"quad", from:[22,62], cp:[26,92], to:[56,92]},
+    {kind:"quad", from:[56,92], cp:[82,92], to:[78,66]},
+    {kind:"quad", from:[78,66], cp:[74,48], to:[48,50]},
+    {kind:"quad", from:[48,50], cp:[30,52], to:[22,62]},
+  ]}],
+  7: [{ segs:[
+    {kind:"line", from:[18,14], to:[88,14]},
+    {kind:"line", from:[88,14], to:[58,54]},
+    {kind:"line", from:[58,54], to:[40,94]},
+    {kind:"line", from:[26,58], to:[78,58]}
+  ]}],
+  8: [{ segs:[
+    { kind:"cubic", from:[69.447,18.728], c1:[79.466,26.334], c2:[75.168,41.312], to:[52,50] },
+    { kind:"cubic", from:[52,50], c1:[84,62], c2:[80,94], to:[52,94] },
+    { kind:"cubic", from:[52,94], c1:[24,94], c2:[20,62], to:[52,50] },
+    { kind:"cubic", from:[52,50], c1:[20,38], c2:[24,14], to:[52,14] },
+    { kind:"cubic", from:[52,14], c1:[59.728,14], c2:[65.628,15.828], to:[69.447,18.728] },
+  ]}],
+  9: [{ segs:[
+    { kind:"cubic", from:[70,22], c1:[52,10], c2:[30,18], to:[30,42] },
+    { kind:"cubic", from:[30,42], c1:[30,70], c2:[62,74], to:[74,58] },
+    { kind:"cubic", from:[74,58], c1:[84,46], c2:[82,28], to:[70,22] },
+    { kind:"line",  from:[78,36], to:[78,78] },
+    { kind:"quad",  from:[78,78], cp:[78,94], to:[60,94] },
+    { kind:"quad",  from:[60,94], cp:[44,94], to:[38,86] },
+  ]}],
+};
+
+function drawArrowHead(ctx, x, y, angle){
+  const head = 7;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - head*Math.cos(angle - Math.PI/6), y - head*Math.sin(angle - Math.PI/6));
+  ctx.lineTo(x - head*Math.cos(angle + Math.PI/6), y - head*Math.sin(angle + Math.PI/6));
+  ctx.closePath();
+  ctx.fill();
+}
+function tangentAngleForSeg(seg){
+  if(seg.kind === "line"){
+    const [x1,y1]=seg.from, [x2,y2]=seg.to;
+    return Math.atan2(y2-y1, x2-x1);
+  }
+  if(seg.kind === "quad"){
+    const [cx,cy]=seg.cp, [x2,y2]=seg.to;
+    return Math.atan2(y2-cy, x2-cx);
+  }
+  const [c2x,c2y]=seg.c2, [x2,y2]=seg.to;
+  return Math.atan2(y2-c2y, x2-c2x);
+}
+function drawSegPath(ctx, seg){
+  const [x1,y1]=seg.from, [x2,y2]=seg.to;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  if(seg.kind === "line"){
+    ctx.lineTo(x2,y2);
+  } else if(seg.kind === "quad"){
+    const [cx,cy]=seg.cp;
+    ctx.quadraticCurveTo(cx,cy,x2,y2);
+  } else {
+    const [c1x,c1y]=seg.c1, [c2x,c2y]=seg.c2;
+    ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
+  }
+  ctx.stroke();
+  const ang = tangentAngleForSeg(seg);
+  ctx.save();
+  ctx.fillStyle = ctx.strokeStyle;
+  drawArrowHead(ctx, x2, y2, ang);
+  ctx.restore();
+}
+function drawStrokeHints(ctx, digit){
+  const { ink } = theme();
+  const hints = strokeHints[digit];
+  if(!hints) return;
+
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.fillStyle   = ink;
+  ctx.lineWidth   = 4;
+  ctx.lineCap     = "round";
+  ctx.lineJoin    = "round";
+  ctx.setLineDash([]);
+
+  hints.forEach(group=>{
+    group.segs.forEach(seg => drawSegPath(ctx, seg));
+  });
+
+  ctx.restore();
+}
+
+/* ✅ Maske: Pfeile im Bereich des Startpunkts ausblenden */
+function drawStrokeHintsMasked(mainCtx, digit, left, top, size, alpha){
+  const w = mainCtx.canvas.width, h = mainCtx.canvas.height;
+
+  const layer = document.createElement("canvas");
+  layer.width = w;
+  layer.height = h;
+  const lctx = layer.getContext("2d");
+
+  lctx.save();
+  lctx.globalAlpha = alpha;
+  lctx.translate(left, top);
+  lctx.scale(size/100, size/100);
+  drawStrokeHints(lctx, digit);
+  lctx.restore();
+
+  // Maske am roten Startpunkt (Marker 1)
+  const markers = startMarkers[digit] || [{x:26,y:20,label:"1",style:"red"}];
+  const m1 = markers.find(m => m.style === "red" || m.style === "split") || markers[0];
+  const sx = m1.x, sy = m1.y;
+
+  const maskPx = 19;
+  const maskDigitUnits = maskPx * (100 / size);
+
+  lctx.save();
+  lctx.globalCompositeOperation = "destination-out";
+  lctx.translate(left, top);
+  lctx.scale(size/100, size/100);
+  lctx.beginPath();
+  lctx.arc(sx, sy, maskDigitUnits, 0, Math.PI*2);
+  lctx.fill();
+  lctx.restore();
+
+  mainCtx.drawImage(layer, 0, 0);
+}
+
+/* TEMPLATE */
+function drawDigitTemplate(ctx, digit, stageMode, opacity){
+  const { ink, card } = theme();
+
+  const w = ctx.canvas.width, h = ctx.canvas.height;
+
+  // ✅ Canvas-Hintergrund immer füllen (wichtig im Darkmode)
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = card;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  const size = Math.min(w, h) * 0.78;
+  const left = (w - size) / 2;
+
+  let top = (h - size) / 2 + TEMPLATE_Y_OFFSET;
+  top = Math.min(top, h - size - 10);
+  top = Math.max(top, 10);
+
+  // Vorlage
+  if(stageMode !== "none"){
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 16;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if(stageMode === "dashed") ctx.setLineDash([22, 26]);
+    else if(stageMode === "dotted") ctx.setLineDash([1, 24]);
+    else ctx.setLineDash([]);
+
+    ctx.translate(left, top);
+    ctx.scale(size/100, size/100);
+    strokeDigit(ctx, digit);
+    ctx.restore();
+  }
+
+  // Pfeile nur bei „Linie“ + maskiert am Startpunkt
+  if(stageMode === "solid"){
+    const a = Math.min(1, opacity + 0.22);
+    drawStrokeHintsMasked(ctx, digit, left, top, size, a);
+  }
+
+  // Startmarker (mit Logik: "2" nur bei Linie)
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, opacity + 0.22);
+  ctx.translate(left, top);
+  ctx.scale(size/100, size/100);
+  drawStartMarkers(ctx, digit);
+  ctx.restore();
+}
+
+/* ==========================================================
+   Tabs
+   ========================================================== */
+const tab1 = document.getElementById("tab1");
+const tab2 = document.getElementById("tab2");
+const view1 = document.getElementById("view1");
+const view2 = document.getElementById("view2");
+tab1.addEventListener("click", ()=>setTab(1));
+tab2.addEventListener("click", ()=>setTab(2));
+function setTab(n){
+  if(n===1){
+    tab1.classList.add("active"); tab2.classList.remove("active");
+    view1.style.display="grid"; view2.style.display="none";
+  } else {
+    tab2.classList.add("active"); tab1.classList.remove("active");
+    view2.style.display="grid"; view1.style.display="none";
+  }
+}
+
+/* ==========================================================
+   Aufgabe 1: Trace
+   ========================================================== */
+const traceCanvas = document.getElementById("traceCanvas");
+const tctx = traceCanvas.getContext("2d");
+const digitPreview = document.getElementById("digitPreview");
+const dpctx = digitPreview.getContext("2d");
+
+let currentDigit = 1;
+let stage = "solid";
+let pen = { size: 14 };
+let guideOpacity = 0.70;
+
+const digitLabel = document.getElementById("digitLabel");
+const stageHint = document.getElementById("stageHint");
+const checkFreeBtn = document.getElementById("checkFree");
+
+const inkLayer = document.createElement("canvas");
+inkLayer.width = traceCanvas.width;
+inkLayer.height = traceCanvas.height;
+const ictx = inkLayer.getContext("2d");
+
+let overlayTimer = null;
+let overlayShowing = false;
+
+function cancelOverlay(){
+  if(overlayTimer){ clearTimeout(overlayTimer); overlayTimer = null; }
+  overlayShowing = false;
+}
+function setStageUI(){
+  document.querySelectorAll(".chip").forEach(ch=>{
+    ch.classList.toggle("active", ch.dataset.stage === stage);
+  });
+  const map = {
+    solid:"Spure die Zahl nach. Bleib auf der Linie!",
+    dashed:"Jetzt ist es schwerer: Folge den Strichen!",
+    dotted:"Nur noch Punkte. Verbinde sie sauber!",
+    none:"Jetzt frei schreiben: Schreib die Zahl allein (Startpunkt hilft)!"
+  };
+  stageHint.textContent = map[stage] || "";
+  checkFreeBtn.style.display = (stage === "none") ? "inline-block" : "none";
+}
+function redrawTraceBoard(clearInk){
+  if(overlayShowing) return;
+  tctx.clearRect(0,0,traceCanvas.width, traceCanvas.height);
+  drawDigitTemplate(tctx, currentDigit, stage, guideOpacity);
+  if(clearInk) ictx.clearRect(0,0,inkLayer.width, inkLayer.height);
+  tctx.drawImage(inkLayer, 0, 0);
+}
+function drawDigitPreview(d){
+  const { ink, card } = theme();
+  const w = digitPreview.width, h = digitPreview.height;
+  dpctx.clearRect(0,0,w,h);
+  dpctx.fillStyle = card;
+  dpctx.fillRect(0,0,w,h);
+
+  dpctx.save();
+  dpctx.strokeStyle = ink;
+  dpctx.lineWidth = 16;
+  dpctx.lineCap = "round";
+  dpctx.lineJoin = "round";
+  dpctx.setLineDash([]);
+
+  const size = Math.min(w, h) * 0.80;
+  const left = (w - size) / 2;
+  const top  = (h - size) / 2;
+
+  dpctx.translate(left, top);
+  dpctx.scale(size/100, size/100);
+  strokeDigit(dpctx, d);
+  dpctx.restore();
+}
+function drawOverlayComparison(){
+  const w = traceCanvas.width, h = traceCanvas.height;
+  tctx.clearRect(0,0,w,h);
+  drawDigitTemplate(tctx, currentDigit, "none", guideOpacity);
+  tctx.drawImage(inkLayer, 0, 0);
+
+  const size = Math.min(w, h) * 0.78;
+  const left = (w - size) / 2;
+
+  let top = (h - size) / 2 + TEMPLATE_Y_OFFSET;
+  top = Math.min(top, h - size - 10);
+  top = Math.max(top, 10);
+
+  tctx.save();
+  tctx.globalAlpha = 0.35;
+  tctx.strokeStyle = "#ff6b6b";
+  tctx.lineWidth = 16;
+  tctx.lineCap = "round";
+  tctx.lineJoin = "round";
+  tctx.setLineDash([]);
+  tctx.translate(left, top);
+  tctx.scale(size/100, size/100);
+  strokeDigit(tctx, currentDigit);
+  tctx.restore();
+}
+function showOverlayFor(ms=2000){
+  cancelOverlay();
+  overlayShowing = true;
+  drawOverlayComparison();
+  overlayTimer = setTimeout(()=>{
+    overlayShowing = false;
+    redrawTraceBoard(false);
+  }, ms);
+}
+checkFreeBtn.addEventListener("click", ()=>{
+  if(stage !== "none") return;
+  showOverlayFor(2000);
+});
+
+document.getElementById("prevDigit").addEventListener("click", ()=>{
+  currentDigit = (currentDigit + 9) % 10;
+  digitLabel.textContent = currentDigit;
+  drawDigitPreview(currentDigit);
+  cancelOverlay();
+  redrawTraceBoard(true);
+});
+document.getElementById("nextDigit").addEventListener("click", ()=>{
+  currentDigit = (currentDigit + 1) % 10;
+  digitLabel.textContent = currentDigit;
+  drawDigitPreview(currentDigit);
+  cancelOverlay();
+  redrawTraceBoard(true);
+});
+document.getElementById("clearInk").addEventListener("click", ()=>{
+  cancelOverlay();
+  redrawTraceBoard(true);
+});
+document.getElementById("nextStage").addEventListener("click", ()=>{
+  const order = ["solid","dashed","dotted","none"];
+  stage = order[Math.min(order.indexOf(stage)+1, order.length-1)];
+  cancelOverlay();
+  setStageUI();
+  redrawTraceBoard(true);
+});
+document.querySelectorAll(".chip").forEach(ch=>{
+  ch.addEventListener("click", ()=>{
+    stage = ch.dataset.stage;
+    cancelOverlay();
+    setStageUI();
+    redrawTraceBoard(true);
+  });
+});
+
+const penSize = document.getElementById("penSize");
+const penSizeVal = document.getElementById("penSizeVal");
+penSize.addEventListener("input", ()=>{
+  pen.size = Number(penSize.value);
+  penSizeVal.textContent = pen.size;
+});
+const guideSlider = document.getElementById("guideOpacity");
+const guideOpacityVal = document.getElementById("guideOpacityVal");
+guideSlider.addEventListener("input", ()=>{
+  guideOpacity = Number(guideSlider.value)/100;
+  guideOpacityVal.textContent = Math.round(guideOpacity*100) + "%";
+  cancelOverlay();
+  redrawTraceBoard(false);
+});
+
+let drawing=false, last=null;
+function getPos(evt){
+  const rect = traceCanvas.getBoundingClientRect();
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return {
+    x:(clientX-rect.left) * (traceCanvas.width/rect.width),
+    y:(clientY-rect.top) * (traceCanvas.height/rect.height)
+  };
+}
+function startDraw(evt){
+  if(overlayShowing) return;
+  drawing=true;
+  last=getPos(evt);
+  evt.preventDefault();
+}
+function moveDraw(evt){
+  if(!drawing) return;
+  const p=getPos(evt);
+
+  ictx.save();
+  ictx.lineCap="round";
+  ictx.lineJoin="round";
+  ictx.strokeStyle = theme().accent; // ✅ Theme-Akzent
+  ictx.lineWidth=pen.size;
+  ictx.beginPath();
+  ictx.moveTo(last.x,last.y);
+  ictx.lineTo(p.x,p.y);
+  ictx.stroke();
+  ictx.restore();
+
+  last=p;
+  redrawTraceBoard(false);
+  evt.preventDefault();
+}
+function endDraw(evt){
+  drawing=false;
+  last=null;
+  evt.preventDefault();
+}
+traceCanvas.addEventListener("mousedown", startDraw);
+traceCanvas.addEventListener("mousemove", moveDraw);
+window.addEventListener("mouseup", endDraw);
+traceCanvas.addEventListener("touchstart", startDraw, {passive:false});
+traceCanvas.addEventListener("touchmove", moveDraw, {passive:false});
+traceCanvas.addEventListener("touchend", endDraw, {passive:false});
+
+/* ==========================================================
+   Aufgabe 2: Regeln + Auto-Runden
+   ========================================================== */
+const levelDefs = [
+  { tag: "Einsteiger",      mode: "easy"   },
+  { tag: "Fortgeschritten", mode: "medium" },
+  { tag: "Profi",           mode: "hard"   },
+  { tag: "Meister",         mode: "master" },
+];
+
+let stars = 0;
+let levelIndex = 0;
+
+const starsEl = document.getElementById("stars");
+const levelTagEl = document.getElementById("levelTag");
+const choicesEl  = document.getElementById("choices");
+const toast      = document.getElementById("toast");
+const toastText  = document.getElementById("toastText");
+const toastIcon  = document.getElementById("toastIcon");
+const reward2    = document.getElementById("reward2");
+
+const motivational = [
+  "Leider falsch. Schau nochmal genau hin 👀",
+  "Überleg nochmal 😊",
+  "Nicht schlimm – nochmal probieren! 🌈",
+  "Du schaffst das! 💪"
+];
+const cheers = [
+  "Super! Richtig! ⭐",
+  "Juhu! Das stimmt! 🎉",
+  "Klasse gemacht! 🏆",
+  "Perfekt! 🌟",
+  "Richtig – spitze! 🚀"
+];
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+function wantOptionCount(mode){
+  if(mode === "easy") return 2;
+  if(mode === "medium") return 3;
+  return 4;
+}
+function applyChoiceColumns(optionCount){
+  if(optionCount === 3) choicesEl.style.gridTemplateColumns = "repeat(3, 1fr)";
+  else choicesEl.style.gridTemplateColumns = "repeat(2, 1fr)";
+}
+
+function renderStars(){
+  starsEl.textContent = "⭐".repeat(stars) + "☆".repeat(10 - stars);
+  levelTagEl.textContent = levelDefs[levelIndex].tag;
+}
+function showWinnerScreen(){
+  const win = document.getElementById("winOverlay");
+  const anim = document.getElementById("winAnim");
+  win.style.display = "flex";
+  win.setAttribute("aria-hidden","false");
+  anim.textContent = pick(["🎉","🏆","🌟","🥳","🎊"]);
+  playWinJingle();
+  launchConfetti(1500);
+}
+document.getElementById("restartBtn").addEventListener("click", ()=>{
+  document.getElementById("winOverlay").style.display = "none";
+  document.getElementById("winOverlay").setAttribute("aria-hidden","true");
+  cancelConfetti();
+  stars = 0;
+  levelIndex = 0;
+  renderStars();
+  newRound();
+});
+
+function addStar(){
+  stars++;
+
+  if(levelIndex === 3 && stars >= 10){
+    stars = 10;
+    renderStars();
+    showWinnerScreen();
+    return;
+  }
+
+  if(stars >= 10){
+    stars = 0;
+    levelIndex = Math.min(levelIndex + 1, levelDefs.length - 1);
+  }
+  renderStars();
+}
+
+function angleRadInRange(aDeg,bDeg){
+  const deg = aDeg + Math.random()*(bDeg-aDeg);
+  return deg * Math.PI/180;
+}
+function angleRadFromRanges_45_130_210_315(){
+  const ranges = [[45,130],[210,315]];
+  const [a,b] = ranges[(Math.random()*ranges.length)|0];
+  return angleRadInRange(a,b);
+}
+const mirrorPoolGeneral = [
+  { sx:-1, sy: 1, rot: 0 },
+  { sx: 1, sy:-1, rot: 0 },
+  { sx:-1, sy:-1, rot: 0 },
+];
+
+function wrongTransformForDigit(d){
+  if(d === 0 || d === 8){
+    return { sx:1, sy:1, rot: angleRadFromRanges_45_130_210_315() };
+  }
+  if(d === 3 || d === 6 || d === 9){
+    if(Math.random() < 0.55){
+      return { sx:-1, sy:1, rot: 0 };
+    }
+    return { sx:1, sy:1, rot: angleRadFromRanges_45_130_210_315() };
+  }
+  if(d === 1 || d === 2 || d === 4 || d === 5 || d === 7){
+    return mirrorPoolGeneral[(Math.random()*mirrorPoolGeneral.length)|0];
+  }
+  return { sx:-1, sy:1, rot: 0 };
+}
+
+function pickTarget(mode){
+  if(mode === "master"){
+    return String(10 + Math.floor(Math.random()*90));
+  }
+  return String(Math.floor(Math.random()*10));
+}
+
+function buildOptionsForTarget(targetStr, mode){
+  const count = wantOptionCount(mode);
+  const correct = { kind:"correct", transforms: null };
+  const digits = targetStr.split("").map(n => Number(n));
+
+  if(digits.length === 1){
+    const d = digits[0];
+    const wrongs = [];
+    for(let i=0;i<count-1;i++){
+      wrongs.push({ kind:"wrong", transforms: [ wrongTransformForDigit(d) ] });
+    }
+    return shuffle([correct, ...wrongs]).slice(0,count);
+  }
+
+  const [a,b] = digits;
+  const wrong1 = { kind:"wrong", transforms: [ wrongTransformForDigit(a), {sx:1,sy:1,rot:0} ] };
+  const wrong2 = { kind:"wrong", transforms: [ {sx:1,sy:1,rot:0}, wrongTransformForDigit(b) ] };
+  const wrong3 = { kind:"wrong", transforms: [ wrongTransformForDigit(a), wrongTransformForDigit(b) ] };
+  return shuffle([correct, wrong1, wrong2, wrong3]).slice(0,count);
+}
+
+function drawChoiceNumber(ctx, numberStr, opt){
+  const { ink, card } = theme();
+  const w=ctx.canvas.width, h=ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = card;
+  ctx.fillRect(0,0,w,h);
+
+  ctx.save();
+  ctx.translate(w/2, h/2);
+
+  ctx.strokeStyle = ink;
+  ctx.lineWidth=14;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+
+  const digitsCount = String(numberStr).length;
+  const gap = 14;
+  const totalW = digitsCount * 100 + (digitsCount - 1) * gap;
+  const totalH = 100;
+
+  const maxW = w * 0.86;
+  const maxH = h * 0.80;
+  const scale = Math.min(maxW / totalW, maxH / totalH);
+
+  ctx.scale(scale, scale);
+  ctx.translate(-totalW/2, -totalH/2);
+
+  const digits = String(numberStr).split("");
+  for(let i=0;i<digits.length;i++){
+    ctx.save();
+    ctx.translate(i*(100+gap), 0);
+
+    if(opt.kind === "wrong" && opt.transforms && opt.transforms[i]){
+      const t = opt.transforms[i];
+      ctx.translate(50, 50);
+      ctx.scale(t.sx ?? 1, t.sy ?? 1);
+      if(t.rot) ctx.rotate(t.rot);
+      ctx.translate(-50, -50);
+    }
+    strokeDigit(ctx, Number(digits[i]));
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+/* Auto-Runden-Flow */
+let currentRound = {
+  targetStr: "0",
+  opts: [],
+  correctIndex: -1,
+  wrongCount: 0,
+  locked: false
+};
+
+function clearChoiceMarks(){
+  choicesEl.querySelectorAll(".choice").forEach(el=>{
+    el.classList.remove("wrong","correct");
+  });
+}
+function showToastGood(){
+  toast.className="toast good";
+  toastText.textContent = pick(cheers);
+  toastIcon.textContent = pick(["🏆","🎉","⭐","🌟"]);
+  toast.style.display="flex";
+}
+function showToastBad(){
+  toast.className="toast bad";
+  toastText.textContent = pick(motivational);
+  toastIcon.textContent = pick(["🙂","💡","🧠","🌈"]);
+  toast.style.display="flex";
+}
+function setRewardEmoji(type){
+  if(type === "good") reward2.textContent = "👍";
+  else if(type === "bad") reward2.textContent = "👎";
+  else reward2.textContent = "🙂";
+}
+
+function newRound(){
+  toast.style.display="none";
+  setRewardEmoji("neutral");
+
+  const mode = levelDefs[levelIndex].mode;
+  const targetStr = pickTarget(mode);
+  const want = wantOptionCount(mode);
+  const opts = buildOptionsForTarget(targetStr, mode);
+
+  applyChoiceColumns(want);
+  choicesEl.innerHTML = "";
+
+  currentRound = {
+    targetStr,
+    opts,
+    correctIndex: opts.findIndex(o => o.kind === "correct"),
+    wrongCount: 0,
+    locked: false
+  };
+
+  opts.slice(0,want).forEach((opt, idx)=>{
+    const div = document.createElement("div");
+    div.className = "choice";
+    const c = document.createElement("canvas");
+    c.width = 420; c.height = 180;
+    div.appendChild(c);
+
+    drawChoiceNumber(c.getContext("2d"), targetStr, opt);
+
+    div.addEventListener("click", ()=>onPick(idx, div));
+    choicesEl.appendChild(div);
+  });
+}
+
+function onPick(index, div){
+  if(currentRound.locked) return;
+
+  const opt = currentRound.opts[index];
+  const isCorrect = opt.kind === "correct";
+
+  if(isCorrect){
+    currentRound.locked = true;
+    div.classList.add("correct");
+    setRewardEmoji("good");
+    showToastGood();
+    playFanfare1s();
+    launchConfetti(1100);
+    addStar();
+
+    setTimeout(()=>{
+      if(document.getElementById("winOverlay").style.display === "flex") return;
+      clearChoiceMarks();
+      newRound();
+    }, 1200);
+
+    return;
+  }
+
+  currentRound.wrongCount++;
+  div.classList.add("wrong");
+  setRewardEmoji("bad");
+  showToastBad();
+  playLose1s();
+
+  setTimeout(()=>{
+    div.classList.remove("wrong");
+    setRewardEmoji("neutral");
+  }, 1000);
+
+  if(currentRound.wrongCount >= 2){
+    currentRound.locked = true;
+    const children = Array.from(choicesEl.children);
+    const correctEl = children[currentRound.correctIndex];
+    if(correctEl) correctEl.classList.add("correct");
+
+    setTimeout(()=>{
+      clearChoiceMarks();
+      setRewardEmoji("neutral");
+      newRound();
+    }, 2000);
+  }
+}
+
+/* ==========================================================
+   Init
+   ========================================================== */
+(function init(){
+  // Aufgabe 1
+  digitLabel.textContent = currentDigit;
+  drawDigitPreview(currentDigit);
+  setStageUI();
+  redrawTraceBoard(true);
+
+  // Aufgabe 2
+  renderStars();
+  newRound();
+})();
+</script>
+</body>
+</html>
